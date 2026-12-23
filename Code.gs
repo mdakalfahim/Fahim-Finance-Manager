@@ -108,7 +108,9 @@ function validateRecord_(module,r) {
 }
 function normalizeRecord_(module,r) {
   const rates=getSettings_().rates||{AED:1}, currency=r.currency||'AED';
-  const rate=Number(r.rate||rates[currency]||1); r.rate=rate;
+  const configuredRate=(r.rate!==undefined&&r.rate!==''?Number(r.rate):Number(rates[currency]||0));
+  if(currency!=='AED'&&(!isFinite(configuredRate)||configuredRate<=0)) throw new Error('Set a valid '+currency+' to AED exchange rate in Settings before saving this record');
+  const rate=currency==='AED'?1:configuredRate; r.rate=rate;
   if(module==='Transactions') r.baseAmount=Number(r.amount||0)*rate;
   if(module==='Transfers') r.baseAmount=Number(r.amount||0)*rate;
   if(module==='Budgets') r.baseLimit=Number(r.limit||0)*rate;
