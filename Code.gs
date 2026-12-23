@@ -139,9 +139,10 @@ function saveTransfer(record) {
 function generateFinancialPDF(startDate,endDate,accountId) {
   const tx=rows_('Transactions').filter(x=>String(x.archived)!=='true'&&(!startDate||x.date>=startDate)&&(!endDate||x.date<=endDate)&&(!accountId||x.accountId===accountId));
   const totals={income:0,expense:0}; tx.forEach(t=>totals[t.type==='Income'?'income':'expense']+=Number(t.baseAmount||0));
-  const lines=tx.map(t=>[t.date,t.type,t.category,t.amount+' '+t.currency,t.baseAmount+' AED',t.note||''].join(' | '));
-  const content=[APP.name,'Financial report', 'Period: '+(startDate||'All')+' to '+(endDate||'All'),'Income: AED '+totals.income.toFixed(2),'Expenses: AED '+totals.expense.toFixed(2),'Net: AED '+(totals.income-totals.expense).toFixed(2),'','Date | Type | Category | Amount | Base AED | Note',...lines].join('\n');
-  const blob=Utilities.newBlob(content,'text/plain','report.txt');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const body=tx.map(t=>'<tr><td>'+esc(t.date)+'</td><td>'+esc(t.type)+'</td><td>'+esc(t.category)+'</td><td>'+esc(t.amount)+' '+esc(t.currency)+'</td><td>AED '+Number(t.baseAmount||0).toFixed(2)+'</td><td>'+esc(t.note)+'</td></tr>').join('');
+  const html='<html><head><style>body{font:10px Arial;color:#222}h1{color:#38245d}table{width:100%;border-collapse:collapse}th,td{padding:7px;border:1px solid #ddd;text-align:left}th{background:#eee}.totals{margin:16px 0;font-size:13px}</style></head><body><h1>'+APP.name+'</h1><h2>Financial Report</h2><p>Period: '+esc(startDate||'All')+' to '+esc(endDate||'All')+'</p><div class="totals">Income: AED '+totals.income.toFixed(2)+' &nbsp; Expenses: AED '+totals.expense.toFixed(2)+' &nbsp; Net: AED '+(totals.income-totals.expense).toFixed(2)+'</div><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Amount</th><th>Base AED</th><th>Note</th></tr>'+body+'</table></body></html>';
+  const blob=Utilities.newBlob(html,'text/html','report.html').getAs(MimeType.PDF).setName('Fahim-Finance-Report.pdf');
   const file=DriveApp.createFile(blob);
   return {url:file.getUrl(),name:file.getName(),income:totals.income,expense:totals.expense};
 }
