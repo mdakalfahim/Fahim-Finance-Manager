@@ -177,7 +177,24 @@ function generateFinancialPDF(startDate,endDate,accountId) {
 }
 function exportBackup(){const backup={app:APP,createdAt:new Date().toISOString(),data:{}}; Object.keys(SCHEMA).forEach(n=>backup.data[n]=getSheet_(n).getDataRange().getValues()); return backup;}
 function importBackup(backup) {
-  if(!backup||!backup.data) throw new Error('Invalid backup file');
-  Object.keys(SCHEMA).forEach(n=>{if(backup.data[n]){const sh=getSheet_(n);sh.clearContents();sh.getRange(1,1,backup.data[n].length,backup.data[n][0].length).setValues(backup.data[n]);}});
-  setupDatabase(); return {ok:true};
+  if(!backup||!backup.data||typeof backup.data!=='object') throw new Error('Invalid backup file');
+  Object.keys(SCHEMA).forEach(n=>{
+    const rows=backup.data[n];
+    if(!Array.isArray(rows)||!rows.length||!Array.isArray(rows[0])) throw new Error('Backup is missing valid sheet data: '+n);
+    const headers=rows[0];
+    SCHEMA[n].forEach(h=>{if(headers.indexOf(h)<0) throw new Error('Backup sheet '+n+' is missing column '+h);});
+    rows.forEach((r,i)=>{if(!Array.isArray(r)||r.length!==headers.length) throw new Error('Invalid row '+(i+1)+' in '+n);});
+  });
+  const lock=LockService.getDocumentLock(); lock.waitLock(15000);
+  try {
+    Object.keys(SCHEMA).forEach(n=>{
+      const rows=backup.data[n], sh=getSheet_(n);
+      sh.clearContents();
+      sh.getRange(1,1,rows.length,rows[0].length).setValues(rows);
+      sh.setFrozenRows(1);
+    });
+    setupDatabase();
+    audit_('IMPORT','Backup','all','Backup restored');
+    return {ok:true};
+  } finally {lock.releaseLock();}
 }
