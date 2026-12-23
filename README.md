@@ -15,15 +15,16 @@ A responsive personal finance web app built with Google Apps Script and Google S
 - Mobile-friendly dark purple interface
 
 ## Install in your Google account
-1. Open https://script.google.com and create a new project.
-2. Rename the project to **Fahim Finance Manager**.
-3. Open the repository's `Code.gs`, copy all its content, and replace the default Apps Script code.
-4. In Apps Script, click **+** next to Files → **HTML**. Name the file exactly `Index`.
-5. Open the repository's `Index.html`, copy all its content into the new HTML file.
-6. Select `setupDatabase` in the function dropdown and click **Run**. Approve the Google Sheets and Drive permissions.
-7. Click **Deploy → New deployment → Web app**.
-8. Set **Execute as: Me**. Choose the access level you want, then deploy.
-9. Open the Web app URL.
+1. Create a new Google Sheet for the finance database.
+2. In that sheet, open **Extensions → Apps Script**. This keeps the app connected to the correct spreadsheet.
+3. Rename the Apps Script project to **Fahim Finance Manager**.
+4. Open the repository's `Code.gs`, copy all its content, and replace the default Apps Script code.
+5. In Apps Script, click **+** next to Files → **HTML**. Name the file exactly `Index`.
+6. Open the repository's `Index.html`, copy all its content into the new HTML file.
+7. Select `setupDatabase` in the function dropdown and click **Run**. Approve the Google Sheets and Drive permissions.
+8. Click **Deploy → New deployment → Web app**.
+9. Set **Execute as: Me**. Choose the access level you want, then deploy.
+10. Open the Web app URL.
 
 ## Important
 - The app creates its database sheets in the active spreadsheet. For a clean setup, create a new Google Sheet first, then open **Extensions → Apps Script** from that sheet before adding the files.
