@@ -147,7 +147,15 @@ function buildDashboard_() {
     return {id:a.id,name:a.name,currency:a.currency,balance:opening+ins-outs+tin-tout};
   });
   const goals=rows_('Goals').filter(x=>String(x.archived)!=='true'), bills=rows_('Bills').filter(x=>String(x.archived)!=='true'&&x.status!=='Paid').sort((a,b)=>String(a.dueDate||'').localeCompare(String(b.dueDate||''))), debts=rows_('Debts').filter(x=>String(x.archived)!=='true');
-  const budgets=rows_('Budgets').filter(x=>String(x.archived)!=='true').map(b=>{const spent=tx.filter(t=>t.type==='Expense'&&t.category===b.category&&(!b.startDate||t.date>=b.startDate)&&(!b.endDate||t.date<=b.endDate)).reduce((s,t)=>s+Number(t.baseAmount||0),0);return {...b,spent,remaining:Number(b.baseLimit||0)-spent};});
+  const budgets=rows_('Budgets').filter(x=>String(x.archived)!=='true').map(b=>{
+    let from=b.startDate||'0000-01-01', to=b.endDate||'9999-12-31';
+    const now=new Date(), y=Utilities.formatDate(now,APP.timezone,'yyyy'), m=Utilities.formatDate(now,APP.timezone,'MM');
+    if(b.period==='Monthly'){from=y+'-'+m+'-01';to=Utilities.formatDate(new Date(Number(y),Number(m),0),APP.timezone,'yyyy-MM-dd');}
+    else if(b.period==='Yearly'){from=y+'-01-01';to=y+'-12-31';}
+    else if(b.period==='Weekly'){const d=new Date(now);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);from=Utilities.formatDate(d,APP.timezone,'yyyy-MM-dd');d.setDate(d.getDate()+6);to=Utilities.formatDate(d,APP.timezone,'yyyy-MM-dd');}
+    const spent=tx.filter(t=>t.type==='Expense'&&t.category===b.category&&t.date>=from&&t.date<=to).reduce((s,t)=>s+Number(t.baseAmount||0),0);
+    return {...b,spent,remaining:Number(b.baseLimit||0)-spent,rangeStart:from,rangeEnd:to};
+  });
   const assetTotal=rows_('Assets').filter(x=>String(x.archived)!=='true').reduce((s,a)=>s+Number(a.baseValue||0),0);\n  const debtNet=debts.reduce((s,d)=>s+(d.direction==='Owed To Me'?1:-1)*Number(d.baseOutstanding||0),0);\n  return {currency:APP.baseCurrency,income,expense,netCash:accountBalances.reduce((s,a)=>s+a.balance,0),netWorth:accountBalances.reduce((s,a)=>s+a.balance,0)+assetTotal+debtNet,assetTotal,debtNet,accountBalances,budgets,goals,bills,debts,recent:tx.slice(-8).reverse()};
 }
 function getDashboard(){return buildDashboard_();}
