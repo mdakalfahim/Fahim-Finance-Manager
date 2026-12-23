@@ -1,38 +1,30 @@
 # Fahim Finance Manager
 
-A responsive personal finance web app built with Google Apps Script and Google Sheets.
+A responsive personal finance manager. The application source is stored in GitHub; private financial records belong in a secured Supabase PostgreSQL database, **not in Git commits**.
 
-## Included
-- Dashboard: income, expenses, cash/accounts and estimated net worth
-- Accounts and wallets
-- Income and expense transactions
-- Transfers between accounts (not counted as income or expense)
-- Budgets, savings goals, assets, debts and bills
-- Search, edit, archive and restore
-- Manual exchange rates (AED base)
-- Financial PDF reports by date range and account
-- JSON data backup and restore
-- Mobile-friendly dark purple interface
+## Architecture migration
+- GitHub: source code, SQL migrations, version history.
+- Supabase: PostgreSQL data store and user authentication.
+- Row Level Security (RLS): each signed-in user can access only their own rows.
+- Base currency: AED; manual exchange rates support AED, BDT, USD, EUR and other currencies.
+- Interface target: responsive mobile and desktop, dark purple theme.
 
-## Install in your Google account
-1. Create a new Google Sheet for the finance database.
-2. In that sheet, open **Extensions → Apps Script**. This keeps the app connected to the correct spreadsheet.
-3. Rename the Apps Script project to **Fahim Finance Manager**.
-4. Open the repository's `Code.gs`, copy all its content, and replace the default Apps Script code.
-5. In Apps Script, click **+** next to Files → **HTML**. Name the file exactly `Index`.
-6. Open the repository's `Index.html`, copy all its content into the new HTML file.
-7. Select `setupDatabase` in the function dropdown and click **Run**. Approve the Google Sheets and Drive permissions.
-8. Click **Deploy → New deployment → Web app**.
-9. Set **Execute as: Me**. Choose the access level you want, then deploy.
-10. Open the Web app URL.
+## Supabase setup (one-time owner action)
+1. Create a Supabase account and a new project on the Free plan: https://supabase.com/dashboard
+2. Choose a strong database password and keep it private.
+3. Open SQL Editor in the new project.
+4. Run the SQL in `supabase/schema.sql`.
+5. Open Project Settings → API (or Connect/API keys) and copy the Project URL and publishable/anon key.
+6. Share **only** the Project URL and publishable/anon key in this chat for app configuration. Never share the database password, secret key, or service_role key.
+
+Free plan currently includes 500 MB database storage; free projects may pause after one week of inactivity. Review current limits before relying on it for important records: https://supabase.com/pricing
 
 ## Important
-- The app creates its database sheets in the active spreadsheet. For a clean setup, create a new Google Sheet first, then open **Extensions → Apps Script** from that sheet before adding the files.
-- The app does not automatically import data from the older Vault Finance project.
-- Exchange rates are manual. Update them in Settings when rates change.
-- Reports are created as PDF files in the Google Drive account that authorizes the app.
-- This is an early release candidate. GitHub Actions checks JavaScript syntax on pushes. Google Apps Script runtime behavior and deployment still require a live test in the owner's Google account. Test with sample records before relying on it for important financial records; keep regular JSON backups.
+- GitHub is not a secure database for personal financial records. Do not commit bank balances, transaction history, passwords, access tokens, or private keys.
+- The previous Google Apps Script + Sheets version is retained temporarily while the Supabase migration is prepared. Do not enter real financial data into the old version.
+- Before launch, test authentication, RLS isolation, CRUD, transfers, reports, backup/restore and mobile layout using sample data.
+- Keep independent backups. Supabase Free does not include automatic database backups.
 
-## Repository files
-- `Code.gs` — Apps Script backend and database logic
-- `Index.html` — responsive web interface
+## Repository
+- `Code.gs`, `Index.html`: previous Apps Script prototype (not the new Supabase app).
+- `supabase/schema.sql`: secured database schema for the Supabase version.
