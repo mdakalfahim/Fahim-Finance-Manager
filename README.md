@@ -10,8 +10,8 @@ A responsive personal finance web app built with Google Apps Script and Google S
 - Budgets, savings goals, assets, debts and bills
 - Search, edit, archive and restore
 - Manual exchange rates (AED base)
-- Financial PDF reports
-- JSON data backup
+- Financial PDF reports by date range and account
+- JSON data backup and restore
 - Mobile-friendly dark purple interface
 
 ## Install in your Google account
@@ -31,7 +31,7 @@ A responsive personal finance web app built with Google Apps Script and Google S
 - The app does not automatically import data from the older Vault Finance project.
 - Exchange rates are manual. Update them in Settings when rates change.
 - Reports are created as PDF files in the Google Drive account that authorizes the app.
-- This is the first working foundation release. Test with sample records before relying on it for important financial records; keep regular JSON backups.
+- This is an early release candidate. GitHub Actions checks JavaScript syntax on pushes. Google Apps Script runtime behavior and deployment still require a live test in the owner's Google account. Test with sample records before relying on it for important financial records; keep regular JSON backups.
 
 ## Repository files
 - `Code.gs` — Apps Script backend and database logic
