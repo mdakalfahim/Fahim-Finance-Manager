@@ -76,7 +76,8 @@ function saveRecord(module,record) {
     const now=new Date(), id=record.id||Utilities.getUuid();
     const existing=rows_(module).find(x=>String(x.id)===String(id));
     record.id=id; record.updatedAt=now; if(!existing) record.createdAt=now; record.archived=false;
-    validateRecord_(module,record);\n    normalizeRecord_(module,record);
+    validateRecord_(module,record);
+    normalizeRecord_(module,record);
     const values=headers.map(h=>record[h]===undefined?'':record[h]);
     if(existing){ const idx=rows_(module).findIndex(x=>String(x.id)===String(id))+2; sh.getRange(idx,1,1,headers.length).setValues([values]); }
     else sh.appendRow(values);
