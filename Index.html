@@ -22,7 +22,7 @@ function safe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function cash(x,c='AED'){return Number(x||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})+' '+c}
 function notify(s){let e=document.getElementById('toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',2500)}
 function nav(){document.getElementById('nav').innerHTML=pages.map(p=>'<button class="'+(p===page?'active':'')+'" onclick="go(\''+p+'\')">'+p+'</button>').join('')}
-async function loadAll(){try{data=await rpc('getInitialData');data.recycle=await rpc('getRecycleBin());render()}catch(e){document.getElementById('content').innerHTML='<div class="card">Database error: '+safe(e.message)+'. Run setupDatabase once in Apps Script, then reload.</div>'}}
+async function loadAll(){try{data=await rpc('getInitialData');data.recycle=await rpc('getRecycleBin');render()}catch(e){document.getElementById('content').innerHTML='<div class="card">Database error: '+safe(e.message)+'. Run setupDatabase once in Apps Script, then reload.</div>'}}
 function go(p){page=p;search='';render()}
 function render(){nav();document.getElementById('title').textContent=page;let c=document.getElementById('content');if(page==='Dashboard')c.innerHTML=dashboard();else if(page==='Reports')c.innerHTML=reports();else if(page==='Settings')c.innerHTML=settings();else if(page==='Recycle Bin')c.innerHTML=recycle();else c.innerHTML=moduleView(page)}
 function metric(label,value,sub,cls){return '<div class="card"><div class="eyebrow">'+label+'</div><div class="metric '+(cls||'')+'">'+value+'</div><div class="eyebrow">'+sub+'</div></div>'}
