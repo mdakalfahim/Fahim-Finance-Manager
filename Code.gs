@@ -76,13 +76,34 @@ function saveRecord(module,record) {
     const now=new Date(), id=record.id||Utilities.getUuid();
     const existing=rows_(module).find(x=>String(x.id)===String(id));
     record.id=id; record.updatedAt=now; if(!existing) record.createdAt=now; record.archived=false;
-    normalizeRecord_(module,record);
+    validateRecord_(module,record);\n    normalizeRecord_(module,record);
     const values=headers.map(h=>record[h]===undefined?'':record[h]);
     if(existing){ const idx=rows_(module).findIndex(x=>String(x.id)===String(id))+2; sh.getRange(idx,1,1,headers.length).setValues([values]); }
     else sh.appendRow(values);
     audit_(existing?'UPDATE':'CREATE',module,id,record.name||record.note||record.category||'Record saved');
     return {ok:true,id:id};
   } finally {lock.releaseLock();}
+}
+function validateRecord_(module,r) {
+  const required = {
+    Accounts:['name','type','currency'],
+    Transactions:['date','type','accountId','category','amount'],
+    Transfers:['date','fromAccountId','toAccountId','amount'],
+    Budgets:['name','category','limit'],
+    Goals:['name','target'],
+    Assets:['name','value'],
+    Debts:['name','outstanding'],
+    Bills:['name','amount']
+  }[module] || [];
+  required.forEach(k=>{if(r[k]===undefined||r[k]===null||String(r[k]).trim()==='') throw new Error('Required field missing: '+k);});
+  ['amount','limit','target','saved','value','outstanding','principal','openingBalance'].forEach(k=>{
+    if(r[k]!==undefined && r[k]!=='' && (!isFinite(Number(r[k])) || Number(r[k])<0)) throw new Error(k+' must be a valid non-negative number');
+  });
+  if(r.rate!==undefined && r.rate!=='' && (!isFinite(Number(r.rate)) || Number(r.rate)<=0)) throw new Error('Exchange rate must be greater than zero');
+  if(module==='Transactions' && !['Income','Expense'].includes(r.type)) throw new Error('Transaction type must be Income or Expense');
+  if(module==='Transfers' && r.fromAccountId===r.toAccountId) throw new Error('Source and destination accounts must be different');
+  if(module==='Transfers' && Number(r.amount)<=0) throw new Error('Transfer amount must be greater than zero');
+  if(module==='Debts' && r.direction && !['I Owe','Owed To Me'].includes(r.direction)) throw new Error('Invalid debt direction');
 }
 function normalizeRecord_(module,r) {
   const rates=getSettings_().rates||{AED:1}, currency=r.currency||'AED';
@@ -125,9 +146,9 @@ function buildDashboard_() {
     const tout=transfers.filter(t=>t.fromAccountId===a.id).reduce((s,t)=>s+Number(t.baseAmount||0),0);
     return {id:a.id,name:a.name,currency:a.currency,balance:opening+ins-outs+tin-tout};
   });
-  const goals=rows_('Goals').filter(x=>String(x.archived)!=='true'), bills=rows_('Bills').filter(x=>String(x.archived)!=='true'&&x.status!=='Paid'), debts=rows_('Debts').filter(x=>String(x.archived)!=='true');
+  const goals=rows_('Goals').filter(x=>String(x.archived)!=='true'), bills=rows_('Bills').filter(x=>String(x.archived)!=='true'&&x.status!=='Paid').sort((a,b)=>String(a.dueDate||'').localeCompare(String(b.dueDate||''))), debts=rows_('Debts').filter(x=>String(x.archived)!=='true');
   const budgets=rows_('Budgets').filter(x=>String(x.archived)!=='true').map(b=>{const spent=tx.filter(t=>t.type==='Expense'&&t.category===b.category&&(!b.startDate||t.date>=b.startDate)&&(!b.endDate||t.date<=b.endDate)).reduce((s,t)=>s+Number(t.baseAmount||0),0);return {...b,spent,remaining:Number(b.baseLimit||0)-spent};});
-  return {currency:APP.baseCurrency,income,expense,netCash:accountBalances.reduce((s,a)=>s+a.balance,0),netWorth:accountBalances.reduce((s,a)=>s+a.balance,0)+rows_('Assets').filter(x=>String(x.archived)!=='true').reduce((s,a)=>s+Number(a.baseValue||0),0)-debts.reduce((s,d)=>s+Number(d.baseOutstanding||0),0),accountBalances,budgets,goals,bills,debts,recent:tx.slice(-8).reverse()};
+  const assetTotal=rows_('Assets').filter(x=>String(x.archived)!=='true').reduce((s,a)=>s+Number(a.baseValue||0),0);\n  const debtNet=debts.reduce((s,d)=>s+(d.direction==='Owed To Me'?1:-1)*Number(d.baseOutstanding||0),0);\n  return {currency:APP.baseCurrency,income,expense,netCash:accountBalances.reduce((s,a)=>s+a.balance,0),netWorth:accountBalances.reduce((s,a)=>s+a.balance,0)+assetTotal+debtNet,assetTotal,debtNet,accountBalances,budgets,goals,bills,debts,recent:tx.slice(-8).reverse()};
 }
 function getDashboard(){return buildDashboard_();}
 function saveTransfer(record) {
