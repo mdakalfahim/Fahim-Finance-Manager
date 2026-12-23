@@ -1,30 +1,24 @@
 # Fahim Finance Manager
 
-A responsive personal finance manager. The application source is stored in GitHub; private financial records belong in a secured Supabase PostgreSQL database, **not in Git commits**.
+A personal, local-first finance manager published as a static GitHub Pages app.
 
-## Architecture migration
-- GitHub: source code, SQL migrations, version history.
-- Supabase: PostgreSQL data store and user authentication.
-- Row Level Security (RLS): each signed-in user can access only their own rows.
-- Base currency: AED; manual exchange rates support AED, BDT, USD, EUR and other currencies.
-- Interface target: responsive mobile and desktop, dark purple theme.
+## Open the app
+After GitHub Pages deployment completes:
+https://mdakalfahim.github.io/Fahim-Finance-Manager/
 
-## Supabase setup (one-time owner action)
-1. Create a Supabase account and a new project on the Free plan: https://supabase.com/dashboard
-2. Choose a strong database password and keep it private.
-3. Open SQL Editor in the new project.
-4. Run the SQL in `supabase/schema.sql`.
-5. Open Project Settings → API (or Connect/API keys) and copy the Project URL and publishable/anon key.
-6. Share **only** the Project URL and publishable/anon key in this chat for app configuration. Never share the database password, secret key, or service_role key.
+## Important privacy and storage notes
+- Financial records are stored in the browser's local storage on the device where you use the app.
+- Records are **not** sent to GitHub or any cloud database.
+- This app has no online account/login and does not sync between devices.
+- Clearing browser site data can erase records. Export encrypted backups regularly and keep them somewhere safe.
+- Encrypted backups use a password you create. Losing that password means the backup cannot be restored.
+- Do not enter highly sensitive information on a shared/public device.
 
-Free plan currently includes 500 MB database storage; free projects may pause after one week of inactivity. Review current limits before relying on it for important records: https://supabase.com/pricing
+## Current features
+Dashboard, accounts, transactions, transfers, budgets, savings goals, assets, debts, bills, search, edit, recycle bin, encrypted backup/restore, responsive dark-purple interface.
 
-## Important
-- GitHub is not a secure database for personal financial records. Do not commit bank balances, transaction history, passwords, access tokens, or private keys.
-- The previous Google Apps Script + Sheets version is retained temporarily while the Supabase migration is prepared. Do not enter real financial data into the old version.
-- Before launch, test authentication, RLS isolation, CRUD, transfers, reports, backup/restore and mobile layout using sample data.
-- Keep independent backups. Supabase Free does not include automatic database backups.
+## Publish
+The GitHub Actions workflow in `.github/workflows/pages.yml` deploys the repository root to GitHub Pages on pushes to `main`. In repository Settings → Pages, select **GitHub Actions** as the build and deployment source if it is not already selected.
 
-## Repository
-- `Code.gs`, `Index.html`: previous Apps Script prototype (not the new Supabase app).
-- `supabase/schema.sql`: secured database schema for the Supabase version.
+## Currency handling
+AED is the default base currency. Currency fields support AED, BDT, USD and EUR. For non-AED records, enter the conversion rate to AED in the rate field (for example, the AED value of one unit of the selected currency).
