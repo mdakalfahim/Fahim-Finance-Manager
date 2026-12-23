@@ -157,7 +157,8 @@ function buildDashboard_() {
     const spent=tx.filter(t=>t.type==='Expense'&&t.category===b.category&&t.date>=from&&t.date<=to).reduce((s,t)=>s+Number(t.baseAmount||0),0);
     return {...b,spent,remaining:Number(b.baseLimit||0)-spent,rangeStart:from,rangeEnd:to};
   });
-  const assetTotal=rows_('Assets').filter(x=>String(x.archived)!=='true').reduce((s,a)=>s+Number(a.baseValue||0),0);\n  const debtNet=debts.reduce((s,d)=>s+(d.direction==='Owed To Me'?1:-1)*Number(d.baseOutstanding||0),0);\n  return {currency:APP.baseCurrency,income,expense,netCash:accountBalances.reduce((s,a)=>s+a.balance,0),netWorth:accountBalances.reduce((s,a)=>s+a.balance,0)+assetTotal+debtNet,assetTotal,debtNet,accountBalances,budgets,goals,bills,debts,recent:tx.slice(-8).reverse()};
+  const assetTotal=rows_('Assets').filter(x=>String(x.archived)!=='true').reduce((s,a)=>s+Number(a.baseValue||0),0);
+  const debtNet=debts.reduce((s,d)=>s+(d.direction==='Owed To Me'?1:-1)*Number(d.baseOutstanding||0),0);\n  return {currency:APP.baseCurrency,income,expense,netCash:accountBalances.reduce((s,a)=>s+a.balance,0),netWorth:accountBalances.reduce((s,a)=>s+a.balance,0)+assetTotal+debtNet,assetTotal,debtNet,accountBalances,budgets,goals,bills,debts,recent:tx.slice(-8).reverse()};
 }
 function getDashboard(){return buildDashboard_();}
 function saveTransfer(record) {
